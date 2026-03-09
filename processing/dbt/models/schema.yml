@@ -1,0 +1,84 @@
+version: 2
+
+sources:
+  - name: bronze
+    schema: bronze
+    tables:
+      - name: raw_orders
+        description: "Commandes brutes ingérées depuis Kafka"
+        columns:
+          - name: order_id
+            tests: [not_null]
+          - name: sku
+            tests: [not_null]
+          - name: status
+            tests:
+              - accepted_values:
+                  values: ['pending', 'confirmed', 'shipped', 'delivered', 'delayed', 'cancelled']
+
+      - name: raw_stock_events
+        description: "Événements de stock bruts"
+        columns:
+          - name: event_id
+            tests: [not_null]
+          - name: stock_level
+            tests:
+              - not_null
+              - dbt_utils.expression_is_true:
+                  expression: ">= 0"
+
+      - name: products
+        description: "Catalogue produits de référence"
+        columns:
+          - name: sku
+            tests: [not_null, unique]
+
+models:
+  - name: stg_orders
+    description: "Vue Bronze sur les commandes brutes nettoyées"
+    columns:
+      - name: order_id
+        tests: [not_null]
+      - name: sku
+        tests: [not_null]
+
+  - name: stg_stock_events
+    description: "Vue Bronze sur les événements de stock"
+    columns:
+      - name: event_id
+        tests: [not_null]
+
+  - name: int_orders_enriched
+    description: "Commandes Silver enrichies avec catégorie produit et indicateurs de retard"
+    columns:
+      - name: order_id
+        tests: [not_null]
+      - name: total_amount
+        tests:
+          - not_null
+          - dbt_utils.expression_is_true:
+              expression: ">= 0"
+
+  - name: int_supplier_performance
+    description: "Performance fournisseurs agrégée par jour"
+    columns:
+      - name: supplier
+        tests: [not_null]
+      - name: on_time_rate
+        tests:
+          - dbt_utils.expression_is_true:
+              expression: "BETWEEN 0 AND 100"
+
+  - name: mart_kpi_daily
+    description: "KPIs journaliers: OTD, lead time, valeur stock"
+
+  - name: mart_stock_alerts
+    description: "Alertes stock temps réel avec jours avant rupture"
+    columns:
+      - name: alert_level
+        tests:
+          - accepted_values:
+              values: ['OK', 'ATTENTION', 'CRITIQUE', 'RUPTURE']
+
+  - name: mart_top_delayed_suppliers
+    description: "Top 10 fournisseurs avec le plus de retards sur 30 jours"

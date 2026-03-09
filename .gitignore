@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+dist/
+build/
+
+# dbt
+target/
+dbt_packages/
+logs/
+
+# Docker
+.env.local
+
+# MLflow
+mlruns/
+mlflow_data/
+
+# Data
+*.csv
+*.parquet
+
+# IDE
+.vscode/
+.idea/
+*.swp

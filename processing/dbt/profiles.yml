@@ -1,0 +1,21 @@
+supply_chain:
+  target: dev
+  outputs:
+    dev:
+      type: postgres
+      host: "{{ env_var('POSTGRES_HOST', 'localhost') }}"
+      port: 5432
+      user: admin
+      password: admin
+      dbname: supply_chain
+      schema: public
+      threads: 4
+    prod:
+      type: postgres
+      host: postgres
+      port: 5432
+      user: admin
+      password: admin
+      dbname: supply_chain
+      schema: public
+      threads: 4
